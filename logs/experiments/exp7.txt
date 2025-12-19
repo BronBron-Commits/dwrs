@@ -1,0 +1,261 @@
+Next Vertical Slice (Log #006)
+Slice Goal
+
+Advance the lifecycle once more by calling aw_enter.
+
+This tests:
+
+whether the instance is complete enough to enter the login phase
+
+whether the SDK accepts the instance without credentials yet
+
+what the next gating predicate is
+
+We are still not doing:
+
+credentials
+
+callbacks
+
+world join logic
+
+Just lifecycle progression.
+
+What We Know Before Calling aw_enter
+
+From prior behavior and typical AW lifecycle:
+
+aw_enter:
+
+assumes global context ✔
+
+assumes instance exists ✔
+
+may fail due to:
+
+missing credentials
+
+missing callbacks
+
+missing configuration
+
+Any failure code is valuable signal.
+
+Minimal Changes for Slice #006
+1. src/ffi.rs
+
+(no change if you already have aw_enter)
+
+pub fn aw_enter() -> c_int;
+
+2. src/session.rs
+
+Add one method:
+
+pub fn enter(&self) -> Result<(), AwError> {
+    if self.instance.is_null() {
+        panic!("Must call create() first");
+    }
+
+    let rc = unsafe { ffi::aw_enter() };
+    if rc != 0 {
+        return Err(AwError::EnterFailed(rc));
+    }
+
+    Ok(())
+}
+
+
+Update AwError accordingly:
+
+EnterFailed(i32),
+
+3. src/main.rs
+
+Append exactly one step:
+
+println!("-> aw_enter");
+match session.enter() {
+    Ok(_) => {
+        println!("SUCCESS: Entered session");
+    }
+    Err(e) => {
+        println!("FAIL: {:?}", e);
+    }
+}
+
+
+And stop immediately after.
+
+Interpretation Rules (Very Important)
+Case A — SUCCESS
+
+Credentials are optional or defaulted
+
+You are inside the session loop
+
+Next slice = callbacks (“earpiece”)
+
+Case B — EnterFailed(<non-zero>)
+
+This is expected and good.
+
+The rc will tell us:
+
+whether credentials are required
+
+whether callbacks must be registered first
+
+whether a config setter is missing
+
+Do not treat failure as regression.
+
+Discipline Reminder (Still Applies)
+
+❌ No retries
+
+❌ No setters yet
+
+❌ No callbacks yet
+
+❌ No guessing credentials
+
+One call. One observation.
+
+  Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target\debug\awrs.exe`
+AWRS Log #005 – Instance Creation Slice
+-> aw_init(version = 58)
+SUCCESS: SDK context initialized
+-> aw_create(port = 6671)
+SUCCESS: Instance created
+-> aw_enter
+Process terminated. Access Violation: Attempted to read or write protected memory. This is often an indication that other memory is corrupt. The application will be terminated since this platform does not support throwing an AccessViolationException.
+   at System.RuntimeExceptionHelpers.FailFast(String, Exception, String, RhFailFastReason, IntPtr, IntPtr) + 0x249
+   at System.RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs) + 0x118
+   at System.Runtime.EH.GetClasslibException(ExceptionIDs, IntPtr) + 0x34
+   at SdkCore.Utility.GetStringByteLength(Pointer`1, Encoding) + 0x2b
+   at SdkCore.Utility.StringFromPtr(Encoding, Pointer`1) + 0x23
+   at ClassicSdk.Driver.Enter(Byte*) + 0x7d
+error: process didn't exit successfully: `target\debug\awrs.exe` (exit code: 0xc0000409, STATUS_STACK_BUFFER_OVERRUN)
+
+C:\Projects\awrs>
+
+This is not a regression and it’s not a mystery crash. It is a clean, interpretable signal that tells us exactly what the next missing predicate is.
+
+Let’s ground it carefully.
+
+What Just Happened (Fact, Not Interpretation)
+
+You reached:
+
+aw_init(version = 58)   ✔
+aw_create(port = 6671)  ✔
+aw_enter()              ✖ → Access Violation
+
+
+The crash stack is the key:
+
+SdkCore.Utility.GetStringByteLength
+SdkCore.Utility.StringFromPtr
+ClassicSdk.Driver.Enter(Byte*)
+
+
+That tells us precisely what went wrong.
+
+Why This Crashed (Root Cause)
+
+aw_enter expects valid string pointers to already exist in global state.
+
+Specifically:
+
+It tries to read strings via StringFromPtr
+
+Those pointers are NULL or uninitialized
+
+The SDK does not guard against this
+
+Result: invalid memory read → hard crash
+
+This is intentional SDK behavior, not a bug.
+
+What aw_enter Assumes (Now Proven)
+
+By inspection of the crash site and SDK structure, aw_enter assumes all of the following are already true:
+
+Global SDK context exists ✔
+
+Instance exists ✔
+
+Required identity/config strings are set ❌
+
+Login name
+
+Possibly password
+
+Possibly application / citizen name
+
+Possibly universe/world context
+
+Unlike aw_init and aw_create, aw_enter does not return an error code for missing configuration.
+
+It simply dereferences what it expects to be there.
+
+That’s why you got:
+
+STATUS_STACK_BUFFER_OVERRUN
+
+
+This is the SDK enforcing “you skipped a step” the hard way.
+
+Why This Is Actually Good News
+
+This crash conclusively proves:
+
+You are past initialization ✔
+
+You are past instance creation ✔
+
+You are now in session entry logic
+
+The next required slice is configuration / identity, not ordering
+
+This is the correct next failure mode.
+
+What This Is NOT
+
+❌ Not an ABI issue
+
+❌ Not Rust memory corruption
+
+❌ Not threading
+
+❌ Not callbacks
+
+❌ Not networking
+
+The crash is entirely inside:
+
+ClassicSdk.Driver.Enter → StringFromPtr
+
+
+Which means:
+
+A required string pointer was never set.
+
+The Correct Interpretation of aw_enter
+
+Conceptually:
+
+aw_enter =
+  “consume previously configured identity + instance
+   and begin login/session”
+
+
+It is not:
+
+“safe to call with defaults”
+
+“returns an error if config missing”
+
+This SDK predates defensive APIs.

@@ -1,0 +1,17 @@
+# Rust
+/target
+
+# Native / SDK binaries
+*.dll
+*.lib
+*.exp
+*.pdb
+*.exe
+*.ilk
+
+# .NET artifacts
+*.deps.json
+
+# OS
+.DS_Store
+Thumbs.db

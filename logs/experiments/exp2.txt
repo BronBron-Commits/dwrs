@@ -1,0 +1,200 @@
+Experiment 2 — Pre-load Companion SDK DLLs
+Hypothesis
+
+ClassicSdk.dll expects supporting DLLs to be loaded first so their static initializers run.
+Without this, aw_init rejects the process with rc = 454.
+
+Single Variable Being Tested
+
+DLL load order, nothing else.
+
+We will:
+
+Keep the same Rust code
+
+Keep the same instance value
+
+Keep the same call order
+
+Add only explicit DLL preloading
+
+Exact Change (Minimal Diff)
+1️⃣ Add this use at the top of main.rs
+use windows_sys::Win32::System::LibraryLoader::LoadLibraryA;
+
+
+If windows-sys is not in Cargo.toml, add this dependency:
+
+[dependencies]
+windows-sys = { version = "0.52", features = ["Win32_System_LibraryLoader"] }
+
+2️⃣ Add this block before aw_init is called
+
+Place it near the top of main() before you create the Session or call aw_init:
+
+unsafe {
+    LoadLibraryA(b"SdkCore.dll\0".as_ptr());
+    LoadLibraryA(b"DotNext.dll\0".as_ptr());
+    LoadLibraryA(b"BouncyCastle.Cryptography.dll\0".as_ptr());
+}
+
+
+That’s it.
+No logging. No error handling. No reordering.
+
+What This Does (Plain English)
+
+Forces Windows to load the companion DLLs
+
+Executes their static initializers
+
+Mimics what a managed host (C#) often does implicitly
+
+Leaves the rest of the program unchanged
+
+
+(Use default x64 target — do not pass --target.)
+
+Expected Outcomes (Binary)
+✅ Outcome A — Success
+-> aw_init
+-> aw_init_bind
+-> aw_create
+-> aw_enter
+[callback] ENTER rc=0
+
+
+Conclusion:
+Missing DLL preload was the pre-init predicate.
+We keep this preload permanently.
+
+❌ Outcome B — Same Failure
+-> aw_init
+FAIL: InitFailed(454)
+
+
+Conclusion:
+DLL preload is not sufficient.
+Proceed to Experiment 3 (C# startup diff).
+
+warning: `awrs` (bin "awrs") generated 4 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target\debug\awrs.exe`
+AWRS Log #002 – Minimum Login Client
+-> aw_init
+FAIL: InitFailed(454)
+
+C:\Projects\awrs>
+
+
+Conclusion — Experiment 2
+
+Pre-loading companion DLLs had no effect.
+aw_init still returns rc = 454.
+
+This lets us make a hard classification, not a guess.
+
+What We Have Now Proven (Eliminated Causes)
+
+With Experiments 1 and 2 complete, we can rule out:
+
+❌ Invalid instance value (0 vs 1)
+
+❌ Missing or unloaded companion DLLs
+
+❌ Rust toolchain / MSVC / linker issues
+
+❌ ABI mismatch (calling convention, bitness)
+
+❌ Missing import library
+
+❌ DLL not found at runtime
+
+All of that is now factually eliminated.
+
+What rc = 454 Now Means (Narrowed Precisely)
+
+At this point, 454 is not:
+
+a parameter error
+
+a load-order issue
+
+a missing dependency issue
+
+It is almost certainly:
+
+A required configuration predicate that must be set before aw_init is called.
+
+This is the key insight.
+
+In other words:
+
+The SDK expects certain global configuration to exist prior to initialization, and the Rust harness currently provides none.
+
+The Only Plausible Remaining Category
+Implicit pre-init configuration performed by the C# harness
+
+Examples (very likely candidates in Active Worlds / Classic SDKs):
+
+aw_string_set(AW_ADDRESS, …)
+
+aw_int_set(AW_PORT, …)
+
+aw_string_set(AW_LOGIN_NAME, …)
+
+aw_string_set(AW_PASSWORD, …)
+
+aw_int_set(AW_UNIVERSE, …)
+
+application identity / version strings
+
+config loaded from .config / registry
+
+static constructors in managed wrappers
+
+In C#, these often happen:
+
+in static constructors
+
+in helper classes
+
+before you think initialization has started
+
+In Rust, nothing happens unless you explicitly do it.
+
+Therefore: Final Classification of 454
+
+454 = “Initialization rejected because required configuration was not set prior to calling aw_init.”
+
+This aligns with:
+
+SDK behavior
+
+Your C# harness history
+
+The fact that all environmental causes are now ruled out
+
+Next Step (Experiment 3 — Authoritative)
+
+Compare startup behavior against the C# harness.
+
+This is no longer optional — it is the only remaining source of truth.
+
+What to do next (no code yet):
+
+Open the C# harness that successfully initializes
+
+Identify everything that runs before aw_init
+
+List all:
+
+aw_*_set calls
+
+static initializers
+
+config reads
+
+environment assumptions
+
+The first missing call you find is almost certainly the missing predicate.

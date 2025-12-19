@@ -1,0 +1,264 @@
+Microsoft (R) COFF/PE Dumper Version 14.50.35721.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file ClassicSdk.dll
+
+File Type: DLL
+
+  Section contains the following exports for ClassicSdk.dll
+
+    00000000 characteristics
+    FFFFFFFF time date stamp
+        0.00 version
+           1 ordinal base
+         235 number of functions
+         235 number of names
+
+    ordinal hint RVA      name
+
+          1    0 00418760 DotNetRuntimeDebugHeader = DotNetRuntimeDebugHeader
+          2    1 00039A80 aw_address = ClassicSdk_ClassicSdk_Driver__GetAddress
+          3    2 0003BD70 aw_afk_set = ClassicSdk_ClassicSdk_Driver__AfkSet
+          4    3 00035E20 aw_attrib_find_by_name = ClassicSdk_ClassicSdk_Driver__AttribFindByName
+          5    4 00035F00 aw_attrib_find_by_nameW = ClassicSdk_ClassicSdk_Driver__AttribFindByNameW
+          6    5 00035CE0 aw_attrib_name = ClassicSdk_ClassicSdk_Driver__AttribName
+          7    6 00035D80 aw_attrib_nameW = ClassicSdk_ClassicSdk_Driver__AttribNameW
+          8    7 00035C60 aw_attrib_type = ClassicSdk_ClassicSdk_Driver__AttribType
+          9    8 000399D0 aw_avatar_click = ClassicSdk_ClassicSdk_Driver__ClickAvatar
+         10    9 0003A7F0 aw_avatar_location = ClassicSdk_ClassicSdk_Driver__GetAvatarLocation
+         11    A 0003A8F0 aw_avatar_locationW = ClassicSdk_ClassicSdk_Driver__GetAvatarLocationW
+         12    B 0003A730 aw_avatar_reload = ClassicSdk_ClassicSdk_Driver__ReloadAvatar
+         13    C 0003A680 aw_avatar_set = ClassicSdk_ClassicSdk_Driver__SetAvatar
+         14    D 00036D10 aw_bool = ClassicSdk_ClassicSdk_Driver__GetBoolAttribute
+         15    E 00036DF0 aw_bool_set = ClassicSdk_ClassicSdk_Driver__SetBoolAttribute
+         16    F 0003AA70 aw_botgram_send = ClassicSdk_ClassicSdk_Driver__SendBotgram
+         17   10 0003AE40 aw_botmenu_send = ClassicSdk_ClassicSdk_Driver__SendBotMenu
+         18   11 00035460 aw_callback = ClassicSdk_ClassicSdk_Driver__GetCallback_0
+         19   12 000354C0 aw_callback_set = ClassicSdk_ClassicSdk_Driver__SetCallback_0
+         20   13 0003AD90 aw_camera_set = ClassicSdk_ClassicSdk_Driver__SetCamera
+         21   14 00038510 aw_cav_change = ClassicSdk_ClassicSdk_Driver__CavChange
+         22   15 00038550 aw_cav_delete = ClassicSdk_ClassicSdk_Driver__CavDelete
+         23   16 000384D0 aw_cav_request = ClassicSdk_ClassicSdk_Driver__CavRequest
+         24   17 0003A230 aw_cell_next = ClassicSdk_ClassicSdk_Driver__NextCell
+         25   18 0003E560 aw_check_right = ClassicSdk_ClassicSdk_Driver__CheckCitizenRight
+         26   19 0003E5F0 aw_check_rightW = ClassicSdk_ClassicSdk_Driver__CheckCitizenRightW
+         27   1A 0003E680 aw_check_right_all = ClassicSdk_ClassicSdk_Driver__CheckGlobalRight
+         28   1B 0003E710 aw_check_right_allW = ClassicSdk_ClassicSdk_Driver__CheckGlobalRightW
+         29   1C 00038030 aw_citizen_add = ClassicSdk_ClassicSdk_Driver__AddCitizen
+         30   1D 00037EE0 aw_citizen_attributes_by_email = ClassicSdk_ClassicSdk_Driver__GetCitizenByEmail
+         31   1E 00037F20 aw_citizen_attributes_by_emailW = ClassicSdk_ClassicSdk_Driver__GetCitizenByEmailW
+         32   1F 00037D00 aw_citizen_attributes_by_name = ClassicSdk_ClassicSdk_Driver__GetCitizenByName
+         33   20 00037DF0 aw_citizen_attributes_by_nameW = ClassicSdk_ClassicSdk_Driver__GetCitizenByNameW
+         34   21 00037F60 aw_citizen_attributes_by_number = ClassicSdk_ClassicSdk_Driver__GetCitizenByNumber
+         35   22 000380F0 aw_citizen_change = ClassicSdk_ClassicSdk_Driver__ChangeCitizen
+         36   23 000381B0 aw_citizen_delete = ClassicSdk_ClassicSdk_Driver__DeleteCitizen
+         37   24 00038280 aw_citizen_next = ClassicSdk_ClassicSdk_Driver__NextCitizen
+         38   25 00038340 aw_citizen_previous = ClassicSdk_ClassicSdk_Driver__PreviousCitizen
+         39   26 00038400 aw_citizen_title_lookup = ClassicSdk_ClassicSdk_Driver__GetCitizenTitle
+         40   27 0003C1B0 aw_connection = ClassicSdk_ClassicSdk_Driver__Connection
+         41   28 0003C1F0 aw_connection_set = ClassicSdk_ClassicSdk_Driver__ConnectionSet
+         42   29 0003C230 aw_connection_state = ClassicSdk_ClassicSdk_Driver__ConnectionState
+         43   2A 0003A4D0 aw_console_message = ClassicSdk_ClassicSdk_Driver__SendConsoleMessage
+         44   2B 0003BBF0 aw_contact_add = ClassicSdk_ClassicSdk_Driver__ContactAdd
+         45   2C 0003BC30 aw_contact_add_by_name = ClassicSdk_ClassicSdk_Driver__ContactAddByName
+         46   2D 0003BC70 aw_contact_change = ClassicSdk_ClassicSdk_Driver__ContactChange
+         47   2E 0003BCB0 aw_contact_confirm = ClassicSdk_ClassicSdk_Driver__ContactConfirm
+         48   2F 0003BCF0 aw_contact_delete = ClassicSdk_ClassicSdk_Driver__ContactDelete
+         49   30 0003BD30 aw_contact_list = ClassicSdk_ClassicSdk_Driver__ContactList
+         50   31 00035FE0 aw_create = ClassicSdk_ClassicSdk_Driver__CreateInstance
+         51   32 00036100 aw_createW = ClassicSdk_ClassicSdk_Driver__CreateInstanceW
+         52   33 00036220 aw_create_resolved = ClassicSdk_ClassicSdk_Driver__CreateInstance_0
+         53   34 00037130 aw_data = ClassicSdk_ClassicSdk_Driver__GetDataAttribute
+         54   35 000372B0 aw_data_set = ClassicSdk_ClassicSdk_Driver__SetDataAttribute
+         55   36 0003B680 aw_debug_callback_set = ClassicSdk_ClassicSdk_Driver__SetDebugCallback
+         56   37 0003A1F0 aw_delete_all_objects = ClassicSdk_ClassicSdk_Driver__DeleteAllObjects
+         57   38 000363C0 aw_destroy = ClassicSdk_ClassicSdk_Driver__DestroyInstance
+         58   39 0003C730 aw_dialog = ClassicSdk_ClassicSdk_Driver__Dialog
+         59   3A 0003C770 aw_dialog_answer = ClassicSdk_ClassicSdk_Driver__DialogAnswer
+         60   3B 000374C0 aw_enter = ClassicSdk_ClassicSdk_Driver__Enter
+         61   3C 000375A0 aw_enterW = ClassicSdk_ClassicSdk_Driver__EnterW
+         62   3D 0003B9C0 aw_event = ClassicSdk_ClassicSdk_Driver__GetEvent_0
+         63   3E 0003BA20 aw_event_set = ClassicSdk_ClassicSdk_Driver__SetEvent_0
+         64   3F 00037680 aw_exit = ClassicSdk_ClassicSdk_Driver__Exit
+         65   40 00036F10 aw_float = ClassicSdk_ClassicSdk_Driver__GetFloatAttribute
+         66   41 00037010 aw_float_set = ClassicSdk_ClassicSdk_Driver__SetFloatAttribute
+         67   42 0003E870 aw_has_world_right = ClassicSdk_ClassicSdk_Driver__CitizenHasWorldRight
+         68   43 0003E930 aw_has_world_right_all = ClassicSdk_ClassicSdk_Driver__EveryoneHasWorldRight
+         69   44 0003B210 aw_hud_clear = ClassicSdk_ClassicSdk_Driver__ClearHud
+         70   45 0003B190 aw_hud_click = ClassicSdk_ClassicSdk_Driver__ClickHud
+         71   46 0003B150 aw_hud_create = ClassicSdk_ClassicSdk_Driver__CreateHud
+         72   47 0003B1D0 aw_hud_destroy = ClassicSdk_ClassicSdk_Driver__DestroyHud
+         73   48 0003BF30 aw_immigrate = ClassicSdk_ClassicSdk_Driver__Immigrate
+         74   49 000355F0 aw_init = ClassicSdk_ClassicSdk_Driver__Initialize
+         75   4A 00035640 aw_init_bind = ClassicSdk_ClassicSdk_Driver__InitializeWithLocalAddress
+         76   4B 00036510 aw_instance = ClassicSdk_ClassicSdk_Driver__GetInstance
+         77   4C 00035570 aw_instance_callback_set = ClassicSdk_ClassicSdk_Driver__SetInstanceCallback
+         78   4D 0003BBB0 aw_instance_event_set = ClassicSdk_ClassicSdk_Driver__SetInstanceEvent
+         79   4E 00036580 aw_instance_set = ClassicSdk_ClassicSdk_Driver__SetInstance
+         80   4F 00035C20 aw_instance_wait = ClassicSdk_ClassicSdk_Driver__InstanceWait
+         81   50 00036630 aw_int = ClassicSdk_ClassicSdk_Driver__GetIntAttribute
+         82   51 00036720 aw_int_set = ClassicSdk_ClassicSdk_Driver__SetIntAttribute
+         83   52 0003BE70 aw_join = ClassicSdk_ClassicSdk_Driver__Join
+         84   53 0003BEB0 aw_join_reply = ClassicSdk_ClassicSdk_Driver__JoinReply
+         85   54 0003B250 aw_laser_beam = ClassicSdk_ClassicSdk_Driver__LaserBeam
+         86   55 00038650 aw_license_add = ClassicSdk_ClassicSdk_Driver__AddLicense
+         87   56 00038710 aw_license_attributes = ClassicSdk_ClassicSdk_Driver__GetLicenseAttributes
+         88   57 00038800 aw_license_attributesW = ClassicSdk_ClassicSdk_Driver__GetLicenseAttributesW
+         89   58 000388F0 aw_license_change = ClassicSdk_ClassicSdk_Driver__ChangeLicense
+         90   59 000389B0 aw_license_delete = ClassicSdk_ClassicSdk_Driver__DeleteLicense
+         91   5A 00038A90 aw_license_deleteW = ClassicSdk_ClassicSdk_Driver__DeleteLicenseW
+         92   5B 00038B70 aw_license_next = ClassicSdk_ClassicSdk_Driver__NextLicense
+         93   5C 00038C50 aw_license_previous = ClassicSdk_ClassicSdk_Driver__PreviousLicense
+         94   5D 00037730 aw_listen = ClassicSdk_ClassicSdk_Driver__Listen
+         95   5E 00037400 aw_login = ClassicSdk_ClassicSdk_Driver__Login
+         96   5F 0003C030 aw_login_timeout_set = ClassicSdk_ClassicSdk_Driver__LoginTimeoutSet
+         97   60 0003B110 aw_mover_links = ClassicSdk_ClassicSdk_Driver__GetMoverLinks
+         98   61 0003B050 aw_mover_rider_add = ClassicSdk_ClassicSdk_Driver__AddRiderToMover
+         99   62 0003B090 aw_mover_rider_change = ClassicSdk_ClassicSdk_Driver__ChangeRiderOnMover
+        100   63 0003B0D0 aw_mover_rider_delete = ClassicSdk_ClassicSdk_Driver__RemoveRiderFromMover
+        101   64 0003B010 aw_mover_set_position = ClassicSdk_ClassicSdk_Driver__SetMoverPosition
+        102   65 0003AFD0 aw_mover_set_state = ClassicSdk_ClassicSdk_Driver__SetMoverState
+        103   66 0003ACA0 aw_noise = ClassicSdk_ClassicSdk_Driver__SendNoise
+        104   67 00038DF0 aw_object_add = ClassicSdk_ClassicSdk_Driver__AddObject
+        105   68 00038ED0 aw_object_add_session = ClassicSdk_ClassicSdk_Driver__AddObject_0
+        106   69 0003AF20 aw_object_bump = ClassicSdk_ClassicSdk_Driver__BumpObject
+        107   6A 0003D9D0 aw_object_camera = ClassicSdk_ClassicSdk_Driver__GetObjectCamera
+        108   6B 0003D720 aw_object_camera_set = ClassicSdk_ClassicSdk_Driver__SetObjectCamera
+        109   6C 00038F10 aw_object_change = ClassicSdk_ClassicSdk_Driver__ChangeObject
+        110   6D 00039870 aw_object_click = ClassicSdk_ClassicSdk_Driver__ClickObject
+        111   6E 00038FF0 aw_object_delete = ClassicSdk_ClassicSdk_Driver__DeleteObject
+        112   6F 000390D0 aw_object_delete_session = ClassicSdk_ClassicSdk_Driver__DeleteObject_0
+        113   70 00039110 aw_object_load = ClassicSdk_ClassicSdk_Driver__LoadObject
+        114   71 0003E1C0 aw_object_mover = ClassicSdk_ClassicSdk_Driver__GetObjectMover
+        115   72 0003DA20 aw_object_mover_set = ClassicSdk_ClassicSdk_Driver__SetObjectMover
+        116   73 0003D6D0 aw_object_particles = ClassicSdk_ClassicSdk_Driver__GetObjectParticles
+        117   74 0003D210 aw_object_particles_set = ClassicSdk_ClassicSdk_Driver__SetObjectParticles
+        118   75 000391F0 aw_object_query = ClassicSdk_ClassicSdk_Driver__QueryObject
+        119   76 00039920 aw_object_select = ClassicSdk_ClassicSdk_Driver__SelectObject
+        120   77 0003D1C0 aw_object_zone = ClassicSdk_ClassicSdk_Driver__GetObjectZone
+        121   78 0003CC90 aw_object_zone_set = ClassicSdk_ClassicSdk_Driver__SetObjectZone
+        122   79 0003BEF0 aw_password_send = ClassicSdk_ClassicSdk_Driver__PasswordSend
+        123   7A 0003C0F0 aw_proxy_set = ClassicSdk_ClassicSdk_Driver__ProxySet
+        124   7B 0003C2F0 aw_proxy_setW = ClassicSdk_ClassicSdk_Driver__ProxySetW
+        125   7C 0003C170 aw_proxy_set_login = ClassicSdk_ClassicSdk_Driver__ProxySetLogin
+        126   7D 0003C330 aw_proxy_set_loginW = ClassicSdk_ClassicSdk_Driver__ProxySetLoginW
+        127   7E 0003C130 aw_proxy_set_resolved = ClassicSdk_ClassicSdk_Driver__ProxySetResolved
+        128   7F 0003C6F0 aw_purchase = ClassicSdk_ClassicSdk_Driver__Purchase
+        129   80 000392D0 aw_query = ClassicSdk_ClassicSdk_Driver__Query3X3
+        130   81 00039420 aw_query_5x5 = ClassicSdk_ClassicSdk_Driver__Query5X5
+        131   82 00039570 aw_random = ClassicSdk_ClassicSdk_Driver__Random
+        132   83 0003BF70 aw_register = ClassicSdk_ClassicSdk_Driver__Register
+        133   84 00037910 aw_say = ClassicSdk_ClassicSdk_Driver__Say
+        134   85 000379E0 aw_sayW = ClassicSdk_ClassicSdk_Driver__SayW
+        135   86 00037770 aw_say_channel = ClassicSdk_ClassicSdk_Driver__SayChannel
+        136   87 00037840 aw_say_channelW = ClassicSdk_ClassicSdk_Driver__SayChannelW
+        137   88 000355B0 aw_sdk_build = ClassicSdk_ClassicSdk_Driver__GetBuild
+        138   89 0003E350 aw_sector_from_cell = ClassicSdk_ClassicSdk_Driver__GetSectorFromCell
+        139   8A 0003BFB0 aw_send_file = ClassicSdk_ClassicSdk_Driver__SendFile
+        140   8B 0003BFF0 aw_send_file_reply = ClassicSdk_ClassicSdk_Driver__SendFileReply
+        141   8C 0003C7B0 aw_server_admin = ClassicSdk_ClassicSdk_Driver__CreateServerAdmin
+        142   8D 0003C800 aw_server_adminW = ClassicSdk_ClassicSdk_Driver__CreateServerAdmin_0
+        143   8E 0003C850 aw_server_world_add = ClassicSdk_ClassicSdk_Driver__ServerAddWorld
+        144   8F 0003C8D0 aw_server_world_change = ClassicSdk_ClassicSdk_Driver__ServerChangeWorld
+        145   90 0003C890 aw_server_world_delete = ClassicSdk_ClassicSdk_Driver__ServerDeleteWorld
+        146   91 0003CA10 aw_server_world_get = ClassicSdk_ClassicSdk_Driver__ServerGetWorld
+        147   92 0003CA90 aw_server_world_instance_add = ClassicSdk_ClassicSdk_Driver__ServerAddWorldInstance
+        148   93 0003CAD0 aw_server_world_instance_delete = ClassicSdk_ClassicSdk_Driver__ServerDeleteWorldInstance
+        149   94 0003CA50 aw_server_world_instance_set = ClassicSdk_ClassicSdk_Driver__ServerSetWorldInstance
+        150   95 0003C910 aw_server_world_list = ClassicSdk_ClassicSdk_Driver__ServerListWorlds
+        151   96 0003C9D0 aw_server_world_set = ClassicSdk_ClassicSdk_Driver__ServerSetWorld
+        152   97 0003C950 aw_server_world_start = ClassicSdk_ClassicSdk_Driver__ServerStartWorld
+        153   98 0003C990 aw_server_world_stop = ClassicSdk_ClassicSdk_Driver__ServerStopWorld
+        154   99 00039680 aw_session = ClassicSdk_ClassicSdk_Driver__GetSessionNumber
+        155   9A 00037C50 aw_state_change = ClassicSdk_ClassicSdk_Driver__StateChange
+        156   9B 00036840 aw_string = ClassicSdk_ClassicSdk_Driver__GetStringAttribute
+        157   9C 00036930 aw_stringW = ClassicSdk_ClassicSdk_Driver__GetWideStringAttribute
+        158   9D 0003EF20 aw_string_from_unicode = ClassicSdk_ClassicSdk_Driver__StringFromUnicode
+        159   9E 00036A20 aw_string_set = ClassicSdk_ClassicSdk_Driver__SetStringAttribute
+        160   9F 00036B10 aw_string_setW = ClassicSdk_ClassicSdk_Driver__SetStringAttributeW
+        161   A0 0003EFC0 aw_string_set_MBCS_codepage = ClassicSdk_ClassicSdk_Driver__SetMbcsCodepage
+        162   A1 0003EE80 aw_string_to_unicode = ClassicSdk_ClassicSdk_Driver__StringToUnicode
+        163   A2 0003BDF0 aw_telegram_get = ClassicSdk_ClassicSdk_Driver__GetTelegram
+        164   A3 0003BE30 aw_telegram_journal_get = ClassicSdk_ClassicSdk_Driver__GetFromTelegramJournal
+        165   A4 0003BDB0 aw_telegram_send = ClassicSdk_ClassicSdk_Driver__SendTelegram
+        166   A5 00039EE0 aw_teleport = ClassicSdk_ClassicSdk_Driver__Teleport
+        167   A6 00035940 aw_term = ClassicSdk_ClassicSdk_Driver__Terminate
+        168   A7 0003A450 aw_terrain_delete_all = ClassicSdk_ClassicSdk_Driver__DeleteAllTerrain
+        169   A8 0003A490 aw_terrain_load_node = ClassicSdk_ClassicSdk_Driver__LoadTerrainNode
+        170   A9 0003A410 aw_terrain_next = ClassicSdk_ClassicSdk_Driver__NextTerrain
+        171   AA 0003A3D0 aw_terrain_query = ClassicSdk_ClassicSdk_Driver__QueryTerrain
+        172   AB 0003A390 aw_terrain_set = ClassicSdk_ClassicSdk_Driver__SetTerrain
+        173   AC 0003B600 aw_thread_lock_aquire = ClassicSdk_ClassicSdk_Driver__ThreadLockAcquire
+        174   AD 0003B640 aw_thread_lock_release = ClassicSdk_ClassicSdk_Driver__ThreadLockRelease
+        175   AE 0003E4A0 aw_tick = ClassicSdk_ClassicSdk_Driver__GetTickCount
+        176   AF 0003AB30 aw_toolbar_click = ClassicSdk_ClassicSdk_Driver__ClickToolbar
+        177   B0 0003E3B0 aw_traffic_count = ClassicSdk_ClassicSdk_Driver__GetTrafficCount
+        178   B1 0003E460 aw_traffic_jam = ClassicSdk_ClassicSdk_Driver__TrafficJam
+        179   B2 0003C070 aw_tunnel_set = ClassicSdk_ClassicSdk_Driver__TunnelSet
+        180   B3 0003C2B0 aw_tunnel_setW = ClassicSdk_ClassicSdk_Driver__TunnelSetW
+        181   B4 0003C0B0 aw_tunnel_set_resolved = ClassicSdk_ClassicSdk_Driver__TunnelSetResolved
+        182   B5 00039640 aw_universe_attributes_change = ClassicSdk_ClassicSdk_Driver__ChangeUniverseAttributes
+        183   B6 00039730 aw_universe_ejection_add = ClassicSdk_ClassicSdk_Driver__AddUniverseEjection
+        184   B7 00039770 aw_universe_ejection_delete = ClassicSdk_ClassicSdk_Driver__DeleteUniverseEjection
+        185   B8 000397B0 aw_universe_ejection_lookup = ClassicSdk_ClassicSdk_Driver__GetUniverseEjection
+        186   B9 000397F0 aw_universe_ejection_next = ClassicSdk_ClassicSdk_Driver__NextUniverseEjection
+        187   BA 00039830 aw_universe_ejection_previous = ClassicSdk_ClassicSdk_Driver__PreviousUniverseEjection
+        188   BB 0003EC00 aw_unzip = ClassicSdk_ClassicSdk_Driver__Unzip
+        189   BC 00039D40 aw_url_click = ClassicSdk_ClassicSdk_Driver__ClickUrl
+        190   BD 00039E10 aw_url_clickW = ClassicSdk_ClassicSdk_Driver__ClickUrlW
+        191   BE 00039B60 aw_url_send = ClassicSdk_ClassicSdk_Driver__SendUrl
+        192   BF 00039C50 aw_url_sendW = ClassicSdk_ClassicSdk_Driver__SendUrlW
+        193   C0 0003A610 aw_user_data = ClassicSdk_ClassicSdk_Driver__GetUserData
+        194   C1 0003A580 aw_user_data_set = ClassicSdk_ClassicSdk_Driver__SetUserData
+        195   C2 0003ABE0 aw_user_list = ClassicSdk_ClassicSdk_Driver__GetUserList
+        196   C3 0003C270 aw_voip_data = ClassicSdk_ClassicSdk_Driver__VoipData
+        197   C4 0003C370 aw_voip_group_setW = ClassicSdk_ClassicSdk_Driver__VoipGroupSetW
+        198   C5 0003C4B0 aw_voipcast_ready = ClassicSdk_ClassicSdk_Driver__VoipcastReady
+        199   C6 0003C3B0 aw_voipcast_set = ClassicSdk_ClassicSdk_Driver__VoipcastSet
+        200   C7 0003C3F0 aw_voipcast_setW = ClassicSdk_ClassicSdk_Driver__VoipcastSetW
+        201   C8 0003C430 aw_voipcast_set_resolved = ClassicSdk_ClassicSdk_Driver__VoipcastSetResolved
+        202   C9 0003C470 aw_voipcast_update = ClassicSdk_ClassicSdk_Driver__VoipcastUpdate
+        203   CA 00035B20 aw_wait = ClassicSdk_ClassicSdk_Driver__Wait
+        204   CB 00037AB0 aw_whisper = ClassicSdk_ClassicSdk_Driver__Whisper
+        205   CC 00037B80 aw_whisperW = ClassicSdk_ClassicSdk_Driver__WhisperW
+        206   CD 0003A150 aw_world_attribute_get = ClassicSdk_ClassicSdk_Driver__GetWorldAttribute
+        207   CE 0003A1A0 aw_world_attribute_getW = ClassicSdk_ClassicSdk_Driver__GetWorldAttribute_0
+        208   CF 0003A0D0 aw_world_attribute_set = ClassicSdk_ClassicSdk_Driver__SetWorldAttribute
+        209   D0 0003A110 aw_world_attribute_setW = ClassicSdk_ClassicSdk_Driver__SetWorldAttribute_0
+        210   D1 000395C0 aw_world_attributes_change = ClassicSdk_ClassicSdk_Driver__ChangeWorldAttributes
+        211   D2 0003A350 aw_world_attributes_reset = ClassicSdk_ClassicSdk_Driver__ResetWorldAttributes
+        212   D3 0003AD50 aw_world_attributes_send = ClassicSdk_ClassicSdk_Driver__SendWorldAttributes
+        213   D4 000385D0 aw_world_cav_change = ClassicSdk_ClassicSdk_Driver__WorldCavChange
+        214   D5 00038610 aw_world_cav_delete = ClassicSdk_ClassicSdk_Driver__WorldCavDelete
+        215   D6 00038590 aw_world_cav_request = ClassicSdk_ClassicSdk_Driver__WorldCavRequest
+        216   D7 000396F0 aw_world_eject = ClassicSdk_ClassicSdk_Driver__EjectFromWorld
+        217   D8 00039F90 aw_world_ejection_add = ClassicSdk_ClassicSdk_Driver__AddWorldEjection
+        218   D9 00039FD0 aw_world_ejection_delete = ClassicSdk_ClassicSdk_Driver__DeleteWorldEjection
+        219   DA 0003A010 aw_world_ejection_lookup = ClassicSdk_ClassicSdk_Driver__GetWorldEjection
+        220   DB 0003A050 aw_world_ejection_next = ClassicSdk_ClassicSdk_Driver__NextWorldEjection
+        221   DC 0003A090 aw_world_ejection_previous = ClassicSdk_ClassicSdk_Driver__PreviousWorldEjection
+        222   DD 0003AA30 aw_world_instance_get = ClassicSdk_ClassicSdk_Driver__GetWorldInstance
+        223   DE 0003A9F0 aw_world_instance_set = ClassicSdk_ClassicSdk_Driver__SetWorldInstance
+        224   DF 00038D30 aw_world_list = ClassicSdk_ClassicSdk_Driver__GetWorldList
+        225   E0 0003A310 aw_world_reload_registry = ClassicSdk_ClassicSdk_Driver__ReloadRegistry
+        226   E1 0003C670 aw_xfer_cancel = ClassicSdk_ClassicSdk_Driver__XferCancel
+        227   E2 0003C4F0 aw_xfer_offer = ClassicSdk_ClassicSdk_Driver__XferOffer
+        228   E3 0003C6B0 aw_xfer_query = ClassicSdk_ClassicSdk_Driver__XferQuery
+        229   E4 0003C530 aw_xfer_reply = ClassicSdk_ClassicSdk_Driver__XferReply
+        230   E5 0003C5B0 aw_xfer_request = ClassicSdk_ClassicSdk_Driver__XferRequest
+        231   E6 0003C5F0 aw_xfer_request_show = ClassicSdk_ClassicSdk_Driver__XferRequestShow
+        232   E7 0003C630 aw_xfer_request_showW = ClassicSdk_ClassicSdk_Driver__XferRequestShowW
+        233   E8 0003C570 aw_xfer_send = ClassicSdk_ClassicSdk_Driver__XferSend
+        234   E9 0003E9F0 aw_zip = ClassicSdk_ClassicSdk_Driver__Zip
+        235   EA 0003F000 dw_set_mbcs_codepage = ClassicSdk_ClassicSdk_Driver__SetMbcsCodepageExt
+
+  Summary
+
+       A8000 .data
+       27000 .pdata
+      1E4000 .rdata
+        1000 .reloc
+        1000 .rsrc
+      232000 .text
+        1000 _RDATA

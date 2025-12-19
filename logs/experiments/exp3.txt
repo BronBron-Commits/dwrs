@@ -1,0 +1,130 @@
+Experiment 3 — Reframed (Content-Oriented)
+What we are testing
+
+Whether aw_init requires pre-existing global SDK state that is not created by loading the DLL alone.
+
+We are not testing:
+
+specific setters
+
+specific hosts
+
+specific languages
+
+We are testing SDK expectations.
+
+What the data already proves
+
+From Logs #001–#002 + Experiments 1–2:
+
+aw_init is callable
+
+The DLL loads correctly
+
+ABI, bitness, import library, and loader state are correct
+
+aw_init returns 454 deterministically
+
+Return code is invariant under:
+
+instance value
+
+DLL preload
+
+runtime environment
+
+Therefore:
+
+454 is not an execution failure — it is an intentional rejection by the SDK.
+
+What 454 now logically represents
+
+At this stage, 454 can only mean:
+
+“Required global SDK context does not exist yet.”
+
+Not:
+
+wrong arguments
+
+wrong order after init
+
+missing dependencies
+
+missing symbols
+
+This narrows the interpretation to one class of failure.
+
+The Key Insight (This Is the Core of Experiment 3)
+
+aw_init is not the true beginning of the SDK lifecycle.
+
+There exists something that must be true before aw_init is legally callable.
+
+That “something” is not created implicitly by:
+
+loading the DLL
+
+loading companion DLLs
+
+calling aw_init directly
+
+What That Implies About the SDK Design
+
+The SDK is almost certainly structured as:
+
+[ global SDK context exists ]
+        ↓
+    aw_init()
+
+
+Your Rust harness currently does:
+
+[ nothing exists ]
+        ↓
+    aw_init()  → 454
+
+
+That is not an error — it is enforcement.
+
+What We Are Explicitly NOT Doing
+
+Not guessing constants
+
+Not enumerating setters
+
+Not copying another host
+
+Not random probing
+
+Not swallowing error codes
+
+Those are implementation choices, not conclusions.
+
+Conclusion of Experiment 3 (Content-Level)
+
+aw_init is a secondary entry point, not a bootstrap entry point.
+
+The SDK requires prior creation of a global context, via some mechanism that:
+
+is not aw_init
+
+is not implicit
+
+is not created by the OS loader
+
+Until that context exists, aw_init will always return 454.
+
+Where This Leaves Us (Very Precisely)
+
+We are no longer asking:
+
+“Why is aw_init failing?”
+
+We are now asking:
+
+“What creates the SDK’s global context?”
+
+That is the actual next question.
+
+No experiments, no code yet — just that question.

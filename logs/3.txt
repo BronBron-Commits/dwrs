@@ -1,0 +1,128 @@
+What aw_create Actually Is (No Ambiguity Now)
+
+From the disassembly, aw_create is instance creation + address resolution, not generic setup.
+
+Hard gates inside aw_create
+
+Global context must already exist
+
+if (DAT_18045dec0 == '\0') {
+    local_2c = 0x1bc;
+}
+
+
+This is the same global “initialized” flag set by
+ClassicSdk_ClassicSdk_Driver__InitializeApi
+
+You already satisfy this now (Log #004 success)
+
+Address must exist
+
+puVar2 = StringFromPtr(GCSTATICS + 0x50, param_1);
+if (puVar2 == NULL || length == 0)
+    puVar2 = "auth.deltaworlds.com";
+
+
+DNS resolution must succeed
+
+lVar3 = GetAddressFromDomain(puVar2);
+if (lVar3 == 0)
+    local_2c = 500;
+
+
+Endpoint is constructed
+
+IPEndPoint(address, param_2);
+
+
+Actual instance is created
+
+ClassicSdk_ClassicSdk_Driver__CreateInstance_1(endpoint, param_3);
+
+What the Parameters Mean (This Matters)
+
+Signature (simplified):
+
+aw_create(char* address, int port, void** out_instance)
+
+
+Mapping:
+
+param_1 → address string pointer
+
+param_2 → port
+
+param_3 → out pointer for instance handle
+
+Important detail:
+
+If param_1 is NULL or empty, the SDK defaults to
+"auth.deltaworlds.com"
+
+So address is optional, but port is not.
+
+Why This Is the Correct Next Slice
+
+You have now proven:
+
+Global context exists ✔
+
+Version gate satisfied ✔
+
+The next required predicate is now clear and mechanical:
+
+You must create a network instance before anything else can happen.
+
+No callbacks yet.
+No login yet.
+No world enter yet.
+
+Just: create instance successfully.
+
+What This Means for the Rust Files (Conceptual Only)
+
+You need to do one new thing in the next experiment:
+
+Call aw_create with:
+
+address = NULL (let SDK default)
+
+port = 6671
+
+out_instance = &mut handle
+
+And observe the return code.
+
+Expected outcomes
+
+rc = 0
+→ Instance successfully created
+→ You have a live connection context
+
+rc = 500
+→ DNS resolution failure
+→ Environment/network issue
+
+rc = 0x1bc
+→ Context was not actually initialized
+→ Regression (should not happen now)
+
+Critical Discipline Reminder (Still Applies)
+
+Do not call aw_enter yet
+
+Do not wire callbacks yet
+
+Do not add setters yet
+
+Do not guess credentials yet
+
+This is still vertical slice discipline.
+
+Bottom Line
+
+You have crossed initialization.
+
+You are now at instance creation.
+
+That is the next—and only—correct step.

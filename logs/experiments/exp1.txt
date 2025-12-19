@@ -1,0 +1,92 @@
+Experiment 1 — Instance Parameter Variation (Lowest Cost)
+Hypothesis
+
+instance = 0 is invalid for this SDK build.
+
+Change
+
+Modify one line only in main.rs:
+
+// OLD
+session.init(0)
+
+// NEW (try these one at a time)
+session.init(1)
+
+
+If that fails, repeat with:
+
+session.init(2)
+session.init(100)
+
+Rules
+
+One value per run
+
+No other changes
+
+Record rc each time
+
+Outcomes
+
+✅ rc == 0 → instance predicate identified
+
+❌ rc == 454 → instance is not the cause
+
+If it fails → revert to 0 and move on.
+
+Conclusion (Experiment 1):
+
+Changing the instance parameter from 0 to 1 had no effect.
+aw_init still returns rc = 454.
+
+What this definitively tells us
+
+❌ The failure is not caused by an invalid instance value
+
+❌ There is no “instance cycle” blocking progress
+
+✅ The guard and experiment were correct and meaningful
+
+✅ 454 is invariant with respect to the instance parameter
+
+What 454 now classifies as
+
+At this point, rc = 454 is not an argument-level error.
+It is a pre-init environment predicate failure.
+
+In plain terms:
+
+The SDK is rejecting the process before considering parameters.
+
+What remains plausible (and what doesn’t)
+
+Eliminated:
+
+Instance value
+
+Rust toolchain
+
+ABI / calling convention
+
+Architecture mismatch
+
+Missing import library
+
+Missing DLL at runtime
+
+Still plausible (and now likely):
+
+Required preloaded companion DLLs
+
+Required implicit initialization normally done by the C# host
+
+Required configuration (address/port/identity) before aw_init
+
+Required process bootstrap side effects (static init order)
+
+Immediate next step
+
+Proceed to Experiment 2: pre-loading companion SDK DLLs.
+
+That is now the highest-probability cause and the next single-variable change.

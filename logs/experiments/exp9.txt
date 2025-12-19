@@ -1,0 +1,294 @@
+Slice Objective (Non-Negotiable)
+
+Prevent aw_enter from crashing by populating the minimum required string attributes.
+
+We will:
+
+Set only string attributes
+
+Avoid aw_int_set
+
+Avoid callbacks
+
+Avoid credentials guessing beyond what is required to stop the crash
+
+What We Know (Locked In)
+
+From disassembly and crash:
+
+aw_enter dereferences string attributes via StringFromPtr
+
+Missing string → access violation
+
+aw_string_set is safe post-init, post-create
+
+Encoding is already initialized during aw_init
+
+So we must set at least one identity string before calling aw_enter.
+
+Historically and structurally, the first dereferenced string is the login / citizen name.
+
+Attribute IDs (Minimal, Practical)
+
+We will start with one string only:
+
+AW_LOGIN_NAME = 1
+
+
+Why:
+
+It is universally required
+
+It is accessed early
+
+It is safe to set
+
+If this alone is insufficient, the next missing string will reveal itself
+
+This keeps the experiment single-variable.
+
+Code Changes (Full Files)
+src/ffi.rs
+use std::os::raw::{c_char, c_int, c_void};
+
+pub type Callback = extern "C" fn(c_int);
+
+#[link(name = "ClassicSdk")]
+unsafe extern "C" {
+    pub fn aw_init(version: c_int) -> c_int;
+
+    pub fn aw_create(
+        address: *const c_char,
+        port: c_int,
+        out_instance: *mut *mut c_void,
+    ) -> c_int;
+
+    pub fn aw_string_set(attr: c_int, value: *const c_char) -> c_int;
+
+    pub fn aw_enter() -> c_int;
+}
+
+src/error.rs
+#[derive(Debug)]
+pub enum AwError {
+    InitFailed(i32),
+    CreateFailed(i32),
+    StringSetFailed(i32),
+    EnterFailed(i32),
+}
+
+src/session.rs
+use std::ffi::CString;
+use std::ptr::{null, null_mut};
+
+use crate::error::AwError;
+use crate::ffi;
+
+pub struct Session {
+    initialized: bool,
+    instance: *mut std::ffi::c_void,
+}
+
+impl Session {
+    pub fn new() -> Self {
+        Self {
+            initialized: false,
+            instance: null_mut(),
+        }
+    }
+
+    pub fn init(&mut self, version: i32) -> Result<(), AwError> {
+        let rc = unsafe { ffi::aw_init(version) };
+        if rc != 0 {
+            return Err(AwError::InitFailed(rc));
+        }
+        self.initialized = true;
+        Ok(())
+    }
+
+    pub fn create(&mut self, port: i32) -> Result<(), AwError> {
+        let mut inst = null_mut();
+        let rc = unsafe { ffi::aw_create(null(), port, &mut inst) };
+        if rc != 0 {
+            return Err(AwError::CreateFailed(rc));
+        }
+        self.instance = inst;
+        Ok(())
+    }
+
+    pub fn set_login_name(&self, name: &str) -> Result<(), AwError> {
+        let cstr = CString::new(name).unwrap();
+        let rc = unsafe { ffi::aw_string_set(1, cstr.as_ptr()) };
+        if rc != 0 {
+            return Err(AwError::StringSetFailed(rc));
+        }
+        Ok(())
+    }
+
+    pub fn enter(&self) -> Result<(), AwError> {
+        let rc = unsafe { ffi::aw_enter() };
+        if rc != 0 {
+            return Err(AwError::EnterFailed(rc));
+        }
+        Ok(())
+    }
+}
+
+src/main.rs
+mod ffi;
+mod error;
+mod session;
+
+use session::Session;
+
+fn main() {
+    println!("AWRS Log #006 – String Configuration Slice");
+
+    let mut session = Session::new();
+
+    println!("-> aw_init(version = 58)");
+    if let Err(e) = session.init(58) {
+        println!("FAIL: {:?}", e);
+        return;
+    }
+
+    println!("-> aw_create(port = 6671)");
+    if let Err(e) = session.create(6671) {
+        println!("FAIL: {:?}", e);
+        return;
+    }
+
+    println!("-> aw_string_set(AW_LOGIN_NAME)");
+    if let Err(e) = session.set_login_name("awrs_test") {
+        println!("FAIL: {:?}", e);
+        return;
+    }
+
+    println!("-> aw_enter");
+    match session.enter() {
+        Ok(_) => println!("SUCCESS: aw_enter returned cleanly"),
+        Err(e) => println!("FAIL: {:?}", e),
+    }
+}
+
+How to Run
+cargo run
+
+Expected Outcomes (All Valid)
+✅ Best Case
+SUCCESS: aw_enter returned cleanly
+
+
+→ String predicate satisfied
+→ Next slice = callbacks or credentials
+
+❌ Still crashes
+
+→ Means another string attribute is required
+→ We add exactly one more in the next slice
+
+❌ EnterFailed(rc)
+
+→ Rare, but informative
+→ Means SDK now validates instead of crashing
+
+warning: `awrs` (bin "awrs") generated 5 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target\debug\awrs.exe`
+AWRS Log #005 – Instance Creation Slice
+-> aw_init(version = 58)
+SUCCESS: SDK context initialized
+-> aw_create(port = 6671)
+SUCCESS: Instance created
+-> aw_enter
+Process terminated. Access Violation: Attempted to read or write protected memory. This is often an indication that other memory is corrupt. The application will be terminated since this platform does not support throwing an AccessViolationException.
+   at System.RuntimeExceptionHelpers.FailFast(String, Exception, String, RhFailFastReason, IntPtr, IntPtr) + 0x249
+   at System.RuntimeExceptionHelpers.GetRuntimeException(ExceptionIDs) + 0x118
+   at System.Runtime.EH.GetClasslibException(ExceptionIDs, IntPtr) + 0x34
+   at SdkCore.Utility.GetStringByteLength(Pointer`1, Encoding) + 0x2b
+   at SdkCore.Utility.StringFromPtr(Encoding, Pointer`1) + 0x23
+   at ClassicSdk.Driver.Enter(Byte*) + 0x7d
+error: process didn't exit successfully: `target\debug\awrs.exe` (exit code: 0xc0000409, STATUS_STACK_BUFFER_OVERRUN)
+
+C:\Projects\awrs>cargo build
+   Compiling awrs v0.1.0 (C:\Projects\awrs)
+warning: type alias `Callback` is never used
+ --> src\ffi.rs:3:10
+  |
+3 | pub type Callback = extern "C" fn(c_int);
+  |          ^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+ --> src\error.rs:3:16
+  |
+3 |     InitFailed(i32),
+  |     ---------- ^^^
+  |     |
+  |     field in this variant
+  |
+  = note: `AwError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+3 -     InitFailed(i32),
+3 +     InitFailed(()),
+  |
+
+warning: field `0` is never read
+ --> src\error.rs:4:18
+  |
+4 |     CreateFailed(i32),
+  |     ------------ ^^^
+  |     |
+  |     field in this variant
+  |
+  = note: `AwError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+4 -     CreateFailed(i32),
+4 +     CreateFailed(()),
+  |
+
+warning: field `0` is never read
+ --> src\error.rs:5:21
+  |
+5 |     StringSetFailed(i32),
+  |     --------------- ^^^
+  |     |
+  |     field in this variant
+  |
+  = note: `AwError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+5 -     StringSetFailed(i32),
+5 +     StringSetFailed(()),
+  |
+
+warning: field `0` is never read
+ --> src\error.rs:6:17
+  |
+6 |     EnterFailed(i32),
+  |     ----------- ^^^
+  |     |
+  |     field in this variant
+  |
+  = note: `AwError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+  |
+6 -     EnterFailed(i32),
+6 +     EnterFailed(()),
+  |
+
+error: linking with `link.exe` failed: exit code: 1120
+  |
+  = note: "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.50.35717\\bin\\HostX64\\x64\\link.exe" "/NOLOGO" "C:\\Users\\Bronson\\AppData\\Local\\Temp\\rustcRrwKfH\\symbols.o" "<21 object files omitted>" "ClassicSdk.lib" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_targets-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:C:\\Projects\\awrs\\target\\debug\\deps\\awrs.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: awrs.8n43g6fjs7wtvlgaedf4hr4zb.14dtv7r.rcgu.o : error LNK2019: unresolved external symbol __imp_aw_string_set referenced in function _ZN4awrs7session7Session14set_login_name17hf69c45393a704ad3E␍
+          C:\Projects\awrs\target\debug\deps\awrs.exe : fatal error LNK1120: 1 unresolved externals␍
+
+
+warning: `awrs` (bin "awrs") generated 5 warnings
+error: could not compile `awrs` (bin "awrs") due to 1 previous error; 5 warnings emitted
+
+

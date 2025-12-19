@@ -1,0 +1,98 @@
+AWRS – Local Research Log
+Log #: 002
+Project: awrs (Rust Active Worlds Research Stub)
+Date: 2025-12-18
+Author: Bronson
+Environment:
+- OS: Windows
+- Toolchain: Rust + MSVC (x64)
+- SDK: ClassicSdk.dll (64-bit)
+
+------------------------------------------------------------
+GOAL
+------------------------------------------------------------
+Build the minimum possible native client capable of initiating
+an Active Worlds login sequence by successfully calling aw_init
+and progressing toward aw_enter, using Rust as the discovery
+harness.
+
+This iteration focuses ONLY on reaching aw_init and observing
+authoritative SDK return behavior.
+
+------------------------------------------------------------
+CHANGES SINCE LOG #001
+------------------------------------------------------------
+- Added Rust FFI bindings for ClassicSdk.dll
+- Introduced guard-driven Session wrapper (no FSM)
+- Implemented minimum login sequence:
+    aw_init
+    aw_init_bind
+    aw_create
+    aw_enter
+- Added ENTER callback (“earpiece”) for login confirmation
+- Generated MSVC import library (ClassicSdk.lib) from ClassicSdk.dll
+- Confirmed architecture alignment (64-bit DLL + 64-bit Rust)
+
+------------------------------------------------------------
+EXECUTION
+------------------------------------------------------------
+Command:
+    cargo run
+
+Program Output:
+    AWRS Log #002 – Minimum Login Client
+    -> aw_init
+    FAIL: InitFailed(454)
+
+------------------------------------------------------------
+OBSERVATIONS
+------------------------------------------------------------
+1. Rust binary launched successfully.
+2. ClassicSdk.dll loaded successfully.
+3. FFI boundary and calling convention are correct.
+4. Execution entered the SDK.
+5. aw_init executed and returned rc = 454.
+6. Guard logic correctly halted execution immediately.
+
+------------------------------------------------------------
+CONCLUSIONS
+------------------------------------------------------------
+- rc = 454 is a legitimate SDK return code.
+- This is NOT a Rust, linker, ABI, or architecture issue.
+- Failure occurs at the very first SDK predicate (pre-init).
+- No unreachable code paths exist.
+- No additional SDK calls were attempted after failure.
+
+------------------------------------------------------------
+KNOWN FACTS
+------------------------------------------------------------
+- ClassicSdk.dll is 64-bit.
+- Import library (ClassicSdk.lib) was generated correctly.
+- Process architecture matches SDK architecture.
+- No retries or error swallowing occurred.
+
+------------------------------------------------------------
+OPEN QUESTIONS
+------------------------------------------------------------
+- What pre-init predicate is required before aw_init?
+- Is the instance parameter value (currently 0) invalid?
+- Does the SDK require companion DLLs or configuration to be
+  loaded prior to calling aw_init?
+- What implicit setup occurs in the known-good C# harness that
+  is absent here?
+
+------------------------------------------------------------
+NEXT STEP (PLANNED)
+------------------------------------------------------------
+Run targeted, single-variable experiments to classify rc = 454,
+starting with:
+- Instance parameter variation
+- Pre-loading companion SDK DLLs
+- Comparing startup behavior against the C# harness
+
+No protocol expansion or state-machine logic will be added until
+aw_init succeeds.
+
+------------------------------------------------------------
+End of Log #002
+------------------------------------------------------------

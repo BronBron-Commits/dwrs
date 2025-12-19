@@ -1,0 +1,164 @@
+New Experiment — Explicit Context Creation via Versioned Init Path
+What We Now Know (Hard Facts)
+
+From ClassicSdk_ClassicSdk_Driver__InitializeApi:
+
+The real initializer requires:
+
+param_1 >= 0x3A (decimal 58)
+
+param_1 is not an instance ID
+
+It is a client capability / protocol version
+
+If this predicate fails, the function returns a hard error
+
+That error propagates up as rc = 454
+
+So far, every Rust attempt implicitly passed a too-small value (likely 0).
+
+What This Experiment Changes (Single Variable)
+
+We will explicitly call the initializer path that allows us to pass a valid client version (≥ 58).
+
+Nothing else changes.
+
+Design Choice (Important)
+
+Since:
+
+aw_init_bind() takes no arguments
+
+but the real initializer requires param_1
+
+That means:
+
+aw_init_bind is wrapping a default version that is too low for this SDK build.
+
+Therefore, for this experiment:
+
+We reintroduce aw_init(int)
+
+But we stop treating its parameter as an instance
+
+We treat it correctly as a client version
+
+Experiment #004 — Versioned Init Path
+File Updates (Full Files)
+src/ffi.rs
+use std::os::raw::c_int;
+
+pub type Callback = extern "C" fn(c_int);
+
+#[link(name = "ClassicSdk")]
+unsafe extern "C" {
+    // VERSIONED INITIALIZER PATH
+    pub fn aw_init(version: c_int) -> c_int;
+
+    // Lifecycle calls (not used yet)
+    pub fn aw_create() -> c_int;
+    pub fn aw_enter() -> c_int;
+
+    // Callbacks
+    pub fn aw_callback_set(reason: c_int, cb: Callback) -> c_int;
+}
+
+src/error.rs
+#[derive(Debug)]
+pub enum AwError {
+    InitFailed(i32),
+}
+
+src/session.rs
+use crate::ffi;
+use crate::error::AwError;
+
+pub struct Session {
+    initialized: bool,
+}
+
+impl Session {
+    pub fn new() -> Self {
+        Self { initialized: false }
+    }
+
+    pub fn init_with_version(&mut self, version: i32) -> Result<(), AwError> {
+        let rc = unsafe { ffi::aw_init(version) };
+        if rc != 0 {
+            return Err(AwError::InitFailed(rc));
+        }
+
+        self.initialized = true;
+        Ok(())
+    }
+}
+
+src/main.rs
+mod ffi;
+mod error;
+mod session;
+
+use session::Session;
+
+fn main() {
+    println!("AWRS Log #004 – Versioned SDK Initialization");
+
+    let mut session = Session::new();
+
+    // Minimum acceptable version discovered from disassembly: 0x3A (58)
+    let client_version = 0x3A;
+
+    println!("-> aw_init(version = {})", client_version);
+
+    match session.init_with_version(client_version) {
+        Ok(_) => {
+            println!("SUCCESS: SDK context created");
+        }
+        Err(e) => {
+            println!("FAIL: {:?}", e);
+        }
+    }
+}
+
+What This Experiment Tests (Very Precisely)
+
+Whether passing a valid client version allows
+ClassicSdk_ClassicSdk_Driver__InitializeApi to proceed
+
+Whether 454 was purely a capability gate
+
+Whether context creation now succeeds
+
+Expected Outcomes (All Meaningful)
+✅ Success
+SUCCESS: SDK context created
+
+
+→ Confirms:
+
+Correct interpretation of param_1
+
+Correct initializer path
+
+Context creation achieved
+
+❌ Failure with different rc
+
+→ You passed the version gate but hit the next predicate
+
+❌ Failure with same 454
+
+→ The wrapper is still not forwarding the version as expected
+(meaning we must bypass aw_init entirely)
+
+Why This Is the Right Next Step
+
+Uses direct evidence from disassembly
+
+Changes one variable
+
+Does not reintroduce sequencing errors
+
+Does not assume documentation
+
+Produces a definitive answer

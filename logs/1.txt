@@ -1,0 +1,71 @@
+AWRS – Local Research Log
+Log #: 001
+Project: awrs (Rust Active Worlds Research Stub)
+Date: 2025-12-18
+Author: Bronson
+Environment: Windows / Cargo (default target)
+
+------------------------------------------------------------
+SUMMARY
+------------------------------------------------------------
+Successfully verified Rust toolchain and Cargo project setup.
+Current binary executes default Rust entrypoint ("Hello, world!"),
+confirming build + run pipeline is functioning correctly.
+
+This log establishes a clean baseline before introducing:
+- FFI bindings
+- ABI constraints (32-bit)
+- ClassicSdk.dll loading
+- Guard-driven protocol logic
+
+------------------------------------------------------------
+ACTIONS TAKEN
+------------------------------------------------------------
+1. Confirmed `C:\Projects\awrs` already existed as a Cargo project.
+2. Avoided reinitialization (`cargo init` / `cargo new`) to preserve state.
+3. Executed `cargo run` with default configuration.
+4. Observed successful compilation and execution.
+
+Command:
+    cargo run
+
+Observed Output:
+    Finished `dev` profile [unoptimized + debuginfo]
+    Running `target\debug\awrs.exe`
+    Hello, world!
+
+------------------------------------------------------------
+CURRENT STATE
+------------------------------------------------------------
+- Cargo project is valid and stable.
+- Rust compiler and linker functioning correctly.
+- No FFI, no DLL loading, no protocol code yet.
+- main.rs still contains default template.
+
+This confirms:
+- Any future failures are NOT toolchain-related.
+- All upcoming errors will be attributable to:
+  - FFI definitions
+  - ABI / architecture mismatches
+  - SDK behavior
+
+------------------------------------------------------------
+NEXT STEPS (PLANNED, NOT EXECUTED)
+------------------------------------------------------------
+1. Create `src/ffi.rs` for raw ClassicSdk.dll imports.
+2. Create `src/session.rs` for predicate ledger + guards.
+3. Replace `main.rs` with Rust research harness.
+4. Force 32-bit build target:
+       i686-pc-windows-msvc
+5. Introduce ClassicSdk.dll into runtime path.
+6. Observe and record `aw_init` return behavior.
+
+------------------------------------------------------------
+NOTES
+------------------------------------------------------------
+No protocol assumptions have been made yet.
+No SDK calls executed.
+This log represents a clean starting point.
+
+End of Log #001
+------------------------------------------------------------

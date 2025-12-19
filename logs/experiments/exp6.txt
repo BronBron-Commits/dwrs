@@ -1,0 +1,204 @@
+Invariant:
+
+aw_init(version ≥ 0x3A) → SUCCESS
+aw_create(address?, port, &instance) → SUCCESS
+
+
+We stop immediately after aw_create.
+
+What We Know from Disassembly (Applied)
+
+From aw_create:
+
+Requires global init flag ✔ (already satisfied)
+
+address:
+
+If NULL / empty → defaults to "auth.deltaworlds.com"
+
+port:
+
+Required (e.g., 6671)
+
+out_instance:
+
+Must be a valid pointer to receive a handle
+
+So we will:
+
+Pass NULL for address (simplest, deterministic)
+
+Pass 6671 for port
+
+Capture the instance handle
+
+File Updates (Full Files)
+src/ffi.rs
+use std::os::raw::{c_char, c_int, c_void};
+
+pub type Callback = extern "C" fn(c_int);
+
+#[link(name = "ClassicSdk")]
+unsafe extern "C" {
+    // Versioned initializer (confirmed correct)
+    pub fn aw_init(version: c_int) -> c_int;
+
+    // Instance creation
+    pub fn aw_create(
+        address: *const c_char,
+        port: c_int,
+        out_instance: *mut *mut c_void,
+    ) -> c_int;
+
+    // Not used yet
+    pub fn aw_enter() -> c_int;
+    pub fn aw_callback_set(reason: c_int, cb: Callback) -> c_int;
+}
+
+src/error.rs
+#[derive(Debug)]
+pub enum AwError {
+    InitFailed(i32),
+    CreateFailed(i32),
+}
+
+src/session.rs
+use std::ptr::null;
+use std::ptr::null_mut;
+
+use crate::error::AwError;
+use crate::ffi;
+
+pub struct Session {
+    initialized: bool,
+    instance: *mut std::ffi::c_void,
+}
+
+impl Session {
+    pub fn new() -> Self {
+        Self {
+            initialized: false,
+            instance: null_mut(),
+        }
+    }
+
+    pub fn init_with_version(&mut self, version: i32) -> Result<(), AwError> {
+        let rc = unsafe { ffi::aw_init(version) };
+        if rc != 0 {
+            return Err(AwError::InitFailed(rc));
+        }
+
+        self.initialized = true;
+        Ok(())
+    }
+
+    pub fn create(&mut self, port: i32) -> Result<(), AwError> {
+        if !self.initialized {
+            panic!("Must call init_with_version() first");
+        }
+
+        let mut instance: *mut std::ffi::c_void = null_mut();
+
+        let rc = unsafe {
+            // NULL address → SDK defaults to auth.deltaworlds.com
+            ffi::aw_create(null(), port, &mut instance)
+        };
+
+        if rc != 0 {
+            return Err(AwError::CreateFailed(rc));
+        }
+
+        self.instance = instance;
+        Ok(())
+    }
+}
+
+src/main.rs
+mod ffi;
+mod error;
+mod session;
+
+use session::Session;
+
+fn main() {
+    println!("AWRS Log #005 – Instance Creation Slice");
+
+    let mut session = Session::new();
+
+    let client_version = 0x3A; // confirmed minimum
+
+    println!("-> aw_init(version = {})", client_version);
+    if let Err(e) = session.init_with_version(client_version) {
+        println!("FAIL: {:?}", e);
+        return;
+    }
+    println!("SUCCESS: SDK context initialized");
+
+    let port = 6671;
+    println!("-> aw_create(port = {})", port);
+    match session.create(port) {
+        Ok(_) => {
+            println!("SUCCESS: Instance created");
+        }
+        Err(e) => {
+            println!("FAIL: {:?}", e);
+        }
+    }
+
+    // STOP HERE.
+    // No enter, no callbacks, no login yet.
+}
+
+How to Run
+cargo run
+
+How to Interpret Results
+✅ Expected Success
+SUCCESS: SDK context initialized
+SUCCESS: Instance created
+
+
+You are now connected at the transport level.
+
+❌ CreateFailed(500)
+
+DNS resolution failed
+
+Network / environment issue
+
+❌ CreateFailed(0x1bc)
+
+Context was not actually initialized (should not happen now)
+
+Any non-zero code is actionable and meaningful.
+
+What This Slice Achieves
+
+Confirms correct use of aw_create
+
+Confirms default address behavior
+
+Establishes a live instance handle
+
+Moves you from SDK bootstrap → networking
+
+This is a major milestone.
+
+AWRS Log #005 – Instance Creation Slice
+-> aw_init(version = 58)
+SUCCESS: SDK context initialized
+-> aw_create(port = 6671)
+SUCCESS: Instance created
+
+State Achieved (Locked In)
+
+You are now here:
+
+aw_init(version = 58)   ✔
+→ global SDK context exists
+
+aw_create(NULL, 6671)  ✔
+→ network instance exists
+
+
+This is the minimum viable client skeleton. Everything before this was bootstrap.

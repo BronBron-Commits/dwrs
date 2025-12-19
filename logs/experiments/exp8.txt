@@ -1,0 +1,197 @@
+Next Vertical Slice (Log #006 – Configuration Predicate)
+The next required slice is now clear:
+
+Set required string configuration before calling aw_enter.
+
+At minimum, you must set:
+
+Login / citizen name
+
+Possibly password
+
+Possibly application identity
+
+These are set via:
+
+aw_string_set(...)
+aw_int_set(...)
+
+
+This is no longer speculative — the crash proves it.
+
+Why We Stop Here (Discipline)
+
+We do not:
+
+retry aw_enter
+
+add guards around it
+
+catch the crash
+
+reorder calls
+
+We accept the crash as the signal.
+
+Clean Summary
+
+aw_enter crashed because it dereferenced missing string state
+
+This is the expected next predicate
+
+The SDK assumes identity/configuration is already populated
+
+The next slice is explicit configuration, not lifecycle order
+
+What These Two Functions Tell Us (Hard Facts)
+1. Global Preconditions (Both Functions)
+
+Both aw_string_set and aw_int_set enforce the same first predicate:
+
+if (DAT_18045dec0 == '\0') {
+    return 0x1bc;
+}
+
+
+Meaning:
+
+SDK must already be initialized
+
+You satisfy this ✔
+
+They also serialize on:
+
+WaitOneNoCheck(GCSTATICS + 0x68)
+
+
+So:
+
+These setters are thread-safe
+
+No race concerns for now
+
+Key Difference Between String vs Int
+aw_string_set
+ClassicSdk_ClassicSdk_Driver__SetStringAttribute_0(
+    param_1,
+    *(GCSTATICS + 0x50),
+    param_2
+);
+
+
+Important:
+
+Uses (GCSTATICS + 0x50) → Encoding
+
+No dependency on instance
+
+Can be called before aw_enter
+
+Safe as long as context exists
+
+aw_int_set
+lVar1 = *(lVar2 + 0x70);
+if (lVar1 == 0 || *(lVar1 + 0x28) == 0) {
+    return 0x1bd;
+}
+
+
+Meaning:
+
+Requires instance-level attribute table
+
+That table is populated later in lifecycle
+
+Calling aw_int_set too early fails
+
+Conclusion:
+👉 String attributes come first
+👉 Integer attributes come later
+
+Why aw_enter Crashed (Now Proven)
+
+From the crash stack earlier:
+
+StringFromPtr → ClassicSdk.Driver.Enter(Byte*)
+
+
+And from this code:
+
+aw_enter blindly reads string attributes
+
+Missing strings = invalid pointer
+
+SDK does no validation
+
+Result: access violation
+
+So the missing predicate was:
+
+Required string attributes were never set
+
+What This Means for the Next Slice
+Next Slice Goal (Log #006)
+
+Set the minimum required string attributes so aw_enter no longer crashes.
+
+We are not:
+
+Logging in yet
+
+Authenticating yet
+
+Wiring callbacks yet
+
+Just making aw_enter safe to call.
+
+What Strings Are Required (Minimum)
+
+Based on AW SDK behavior and disassembly patterns, the first safe minimum is:
+
+Login / Citizen name
+
+Possibly Application name (often required)
+
+These are typically known constants in AW SDKs like:
+
+AW_LOGIN_NAME
+
+AW_APPLICATION_NAME
+
+(Exact numeric IDs already exist in ClassicSdk exports — we can confirm them next if needed.)
+
+Correct Ordering (Now Fixed)
+
+The correct lifecycle is now proven:
+
+aw_init(version)        ✔
+→ aw_create(...)        ✔
+→ aw_string_set(...)    ✔   ← NEW SLICE
+→ aw_enter()            ✔   (expected next)
+
+
+Any attempt to reorder this will crash.
+
+What We Do Next (No Code Yet)
+
+Before writing code, the single correct question for the next slice is:
+
+Which string attribute IDs does aw_enter dereference first?
+
+That determines:
+
+the minimal aw_string_set calls
+
+and avoids speculative credentials
+
+Summary (Grounded)
+
+aw_enter crashed because required strings were unset
+
+aw_string_set is explicitly designed to populate them
+
+aw_int_set is not safe yet — ignore it
+
+Next slice is string configuration only
+
+No callbacks, no auth logic, no integers
